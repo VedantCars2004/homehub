@@ -63,6 +63,8 @@ async function setup(page: Page) {
   );
   await page.goto('/');
   await expect(page.getByRole('button', { name: 'Open your settings' })).toHaveText(/^[A-Z]$/);
+  // Wait for the live clock so assertions cannot inspect the pre-hydration shell.
+  await expect(page.locator('.clock-digits').first()).toHaveText(/\d/);
 }
 async function nav(page: Page, name: string) {
   await page
@@ -581,4 +583,23 @@ test('dark theme applies readable foreground colors to inherited headings', asyn
   }));
   expect(colors.heading).toBe(colors.clock);
   expect(colors.heading).not.toBe('rgb(38, 53, 66)');
+});
+
+test('analog clock keeps its hour markers centered on its face', async ({ page }) => {
+  await setup(page);
+  await nav(page, 'Settings');
+  await page.getByLabel('clockStyle', { exact: true }).selectOption('analog');
+  await nav(page, 'Home');
+  await expect(page.locator('.analog-clock')).toBeVisible();
+  expect(
+    await page.locator('.analog-clock').evaluate((el) => {
+      const face = el.getBoundingClientRect(),
+        x = (face.left + face.right) / 2,
+        y = (face.top + face.bottom) / 2;
+      return [...el.querySelectorAll('.hour-mark')].every((mark) => {
+        const r = mark.getBoundingClientRect();
+        return Math.abs((r.left + r.right) / 2 - x) < 2 && Math.abs((r.top + r.bottom) / 2 - y) < 2;
+      });
+    }),
+  ).toBe(true);
 });

@@ -34,11 +34,7 @@ export function ClockFace({ large = false }: { large?: boolean }) {
       {s.clockStyle === 'analog' ? (
         <div className="analog-clock" role="img" aria-label={text}>
           {Array.from({ length: 12 }, (_, i) => (
-            <span
-              className="hour-mark"
-              key={i}
-              style={{ transform: `rotate(${i * 30}deg) translateY(-44%)` }}
-            />
+            <span className="hour-mark" key={i} style={{ transform: `rotate(${i * 30}deg)` }} />
           ))}
           <i
             className="hand hour"
