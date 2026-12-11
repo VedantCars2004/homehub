@@ -2,7 +2,16 @@
 
 **Release:** 2.1.0 · **Date:** December 11, 2026 (America/Chicago)
 
-The application implementation, production build, browser verification and documentation are complete. The source is ready for a Next.js/Vercel deployment. Release packaging uses `npm run package` to create a ZIP from the clean committed source, with a SHA-256 checksum and commit receipt in `dist/`.
+The application implementation, production build, browser verification and documentation are complete. **Live application: [homehub-tan-seven.vercel.app](https://homehub-tan-seven.vercel.app)**. Deployed to the existing Vercel Hobby account on December 11, 2026 and verified without authentication. Release packaging uses `npm run package` to create a ZIP from the clean committed source, with a SHA-256 checksum and commit receipt in `dist/`.
+
+## Production deployment
+
+- Project: `homehub`, existing `vedantcars2004s-projects` account. Deployment `dpl_67CjuVNr7wcoQigHHaerd71g4TfA` is **READY**; application source commit `e8742b5`.
+- Fixed Vercel's build-directory detection while preserving separate local production output. Deployment uploads exclude local environment files, browser caches, dependencies and ZIP archives.
+- Vercel initially rejected the GitHub privacy email. The deployment commit uses the same owner's verified account email, confirmed against both authenticated services. No account/global Git settings, memberships or security controls were changed; no existing history was rewritten.
+- Unauthenticated HTTPS checks: home, manifest, service worker, both icons, landscape image and API endpoints all **HTTP 200**. Live weather returned **seven forecast days**; BBC returned **20 stories**. Optional Apple sync and stocks correctly report unconfigured.
+- Actual deployed origin passed **Chromium and WebKit** checks: hydrated clock, iPad landscape fit, saved reminder across offline reload, active service worker and **zero uncaught page errors**. No provider fixtures were used. Local verification receipt: `artifacts/deployment-verification.json`.
+- Install on iPad: open the live URL in Safari → Share → Add to Home Screen. Physical-device validation and optional Apple/stock credentials remain the setup requirements below. Git-push deployment automation is not connected; deployment currently uses the authenticated CLI.
 
 ## Scheduled Apple sync update
 
@@ -55,7 +64,7 @@ Original `homehub-photos` records remain readable. Original settings, tasks, sav
 - `4f16eb2`: Safari storage fixes, persistence recovery, production hardening, 46 passing browser checks, CI and ZIP tooling.
 - `27abd64`: version 2.0 time-zone hydration fixes; all 50 checks passed on GitHub CI.
 - Version 2.1 commits add the optional scheduled iPad Apple sync connection, tests and detailed private setup instructions. See `git log` for release hashes.
-- Commits use the existing repository owner's identity; subsequent commits use its existing GitHub noreply email in repository-local configuration. No global Git or account settings were changed, and no history was rewritten.
+- Commits use the existing repository owner's identity; repository-local configuration retains the owner's GitHub noreply email. The deployment compatibility commit uses the same owner's verified Vercel account email. No global Git or account settings were changed, and no history was rewritten.
 
 ## External requirements and practical limitations
 
@@ -64,7 +73,7 @@ Original `homehub-photos` records remain readable. Original settings, tasks, sav
 3. **Stocks:** install an optional `ALPHA_VANTAGE_API_KEY` on the server. Credentialed quote retrieval cannot be exercised without that key. The free integration supplies end-of-day data; historical charts and reliable market-open status are not supplied. Per-instance rate budgets are best-effort across serverless scaling.
 4. **iPadOS:** desktop WebKit is tested. Physical-device standalone installation, Shortcuts prompts/action parsing, foreground audio permissions, sleep/wake behavior, wake lock and long-term storage retention still need device validation. Browser audio must not be used for critical wake-up alarms.
 5. **Scheduled Apple updates:** configure the optional Upstash free-tier store and independent server secrets, pair the display, then create and verify the iPad Shortcut and Time of Day automations. No private-cloud account/resource was created during development. Actual iPad permissions, selected native fields and unattended execution remain device setup requirements. Apple controls background availability; scheduled snapshots are not instant or two-way sync. The local calendar/reminders work without this connection. ICS import, Google Calendar OAuth and cloud backups of local HomeHub records/photos are not included.
-6. **Hosting:** the repository is Vercel-compatible; no hosting-account deployment was performed. Import this repository into Vercel and open its HTTPS URL to install on iPad. Local preview is available at `http://127.0.0.1:3110` while the development session remains active.
+6. **Hosting:** deployed and publicly accessible at [homehub-tan-seven.vercel.app](https://homehub-tan-seven.vercel.app); it works independently of the Mac. Optional integration credentials are not installed. Local preview is also available at `http://127.0.0.1:3110` while the development session remains active.
 7. **Data retention:** clearing Safari website data, uninstalling the PWA or browser storage eviction can remove local content. JSON backups omit photo files; retain originals in Photos. Visual dimming does not change physical device brightness.
 8. **Brief:** the supplied document ended mid-sentence after section 21. PWA behavior follows the complete requirements elsewhere in the brief.
 

@@ -2,6 +2,8 @@
 
 A personal, local-first smart display for an 11-inch iPad. Built with Next.js App Router, React, strict TypeScript, Lucide icons, IndexedDB and a production service worker. Core HomeHub needs no database account, home hub or Apple Developer membership. Optional scheduled Apple sync uses a private free-tier cloud store and an iPad Shortcut.
 
+**Live application:** [homehub-tan-seven.vercel.app](https://homehub-tan-seven.vercel.app). On iPad, open this address in Safari and choose **Share → Add to Home Screen**.
+
 ## Run and verify
 
 Node.js **20.9+** and npm are required (Node 22 recommended).
@@ -50,7 +52,7 @@ Tests start an isolated production server on port **3100**. They cover Chromium 
 
 Import **VedantCars2004/homehub**, select Next.js and deploy. Default build command is `npm run build`; install with `npm ci`. No environment variables are needed for weather, news, photos, local tasks or native-alarm launch links. Optional Apple sync requires the private storage and secrets described below.
 
-Development and production use separate output directories, so an open development server cannot corrupt a production build.
+Local development and production use separate output directories, so an open development server cannot corrupt a production build. Vercel uses its standard `.next` directory. `.vercelignore` excludes local caches, release archives, dependencies and environment files from uploads. The live project is `homehub` in the existing `vedantcars2004s-projects` account; its production alias is linked above. Deployment currently uses the authenticated Vercel CLI; automatic deployments on Git pushes are not connected.
 
 The server API routes need a Next.js server/serverless runtime; this is not a static-export application. Local user data is scoped to the browser profile and deployment origin. Moving to a new domain does not move your library; export records and retain original photos before switching.
 
