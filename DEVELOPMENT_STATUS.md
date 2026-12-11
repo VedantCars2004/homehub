@@ -1,8 +1,16 @@
 # HomeHub development status
 
-**Release:** 2.0.0 · **Date:** December 11, 2026 (America/Chicago)
+**Release:** 2.1.0 · **Date:** December 11, 2026 (America/Chicago)
 
 The application implementation, production build, browser verification and documentation are complete. The source is ready for a Next.js/Vercel deployment. Release packaging uses `npm run package` to create a ZIP from the clean committed source, with a SHA-256 checksum and commit receipt in `dist/`.
+
+## Scheduled Apple sync update
+
+The user chose to keep the PWA and accept scheduled iPad updates. Version 2.1 adds an optional one-way Calendar/Reminders snapshot connection using iPad Shortcuts automations, a private upload endpoint and encrypted free-tier Upstash storage. No native app, developer membership or always-on Mac is required. The connection is **not configured against actual Apple data yet**: it needs server credentials, a paired display and a verified Shortcut/automation on the physical iPad.
+
+Implemented: separate write and display credentials, signed HTTP-only sliding sessions, origin checks, login attempt limits, bounded validation, AES-256-GCM storage encryption, atomic rejection of stale exports, seven-day storage expiry, low-bandwidth conditional polling, on-device cached snapshots, read-only Apple rows alongside local tasks/events, disconnect and remote snapshot deletion. See [docs/APPLE_SYNC.md](docs/APPLE_SYNC.md).
+
+New tests cover the data contract, encryption, unauthorized reads/writes, pairing/session protection, body limits, stale exports, conditional 304 responses, read-only UI, snapshot replacement, polling, local-data preservation and disconnect persistence. Storage behavior uses an injected test adapter and browser data is mocked; no personal Apple records or live private-cloud credentials were accessed during development.
 
 ## Completed features
 
@@ -30,10 +38,10 @@ Original `homehub-photos` records remain readable. Original settings, tasks, sav
 - `npm run typecheck`: **passed**, strict TypeScript plus unused-local/parameter checks.
 - `npm run format:check`: **passed**.
 - `git diff --check`: **passed**.
-- `npm test -- --workers=4`: **50 passed**, Chromium and WebKit, 18.4 seconds in the final full run.
+- `npm test -- --workers=4`: **76 passed**, Chromium and WebKit, 21.6 seconds in the final full run.
 - `npm audit`: **0 vulnerabilities**. PostCSS is patched through a dependency override.
 - Layouts verified at **1194 × 834**, **1024 × 768**, and **390 × 844**; default landscape dashboard has no document scrolling.
-- Tests cover task/event/playlist CRUD, original-data migration, photo import/reload/deletion and unsupported files, timer suspension/reload/completion, stopwatch laps, Shortcuts URL encoding, settings/location/widget persistence, idle exit, offline shell reopening, API validation, backups, damaged-state recovery, confirmed deletion, six-week calendar clipping dark-theme text colors analog marker alignment and hydration across server/device time zones.
+- Tests cover task/event/playlist CRUD, original-data migration, photo import/reload/deletion and unsupported files, timer suspension/reload/completion, stopwatch laps, Shortcuts URL encoding, settings/location/widget persistence, idle exit, offline shell reopening, API validation, backups, damaged-state recovery, confirmed deletion, six-week calendar clipping, dark-theme text colors, analog marker alignment and hydration across server/device time zones.
 - Real integration smoke checks: weather **HTTP 200** with seven forecast days, Naperville city search **HTTP 200**, BBC headlines **HTTP 200** with 20 stories. Stock endpoint **HTTP 200** with `configured: false`, correctly showing setup guidance because no key is installed.
 - Linux CI exposed both a test-startup race and server/device time-zone hydration differences. Tests now wait for the live clock; the application uses a stable loading shell until local preferences/time are ready. Chicago and Tokyo hydration regressions pass locally. The final Linux CI run is available in the repository Actions tab.
 - Browser preview reported **no uncaught page errors**. Light/dark, music and settings screenshots are in `docs/screenshots/`; these use actual endpoint responses, not test fixtures.
@@ -45,7 +53,8 @@ Original `homehub-photos` records remain readable. Original settings, tasks, sav
 - `829ec0f`: imported the existing local application and photo storage; pushed to `main`.
 - `92d1719`: functional local-first application pages and iPad display modes; pushed to `main`.
 - `4f16eb2`: Safari storage fixes, persistence recovery, production hardening, 46 passing browser checks, CI and ZIP tooling.
-- The documentation release commit adds final screenshots, installation guidance, verified results and this report; see `git log` for its hash.
+- `27abd64`: version 2.0 time-zone hydration fixes; all 50 checks passed on GitHub CI.
+- Version 2.1 commits add the optional scheduled iPad Apple sync connection, tests and detailed private setup instructions. See `git log` for release hashes.
 - Commits use the existing repository owner's identity; subsequent commits use its existing GitHub noreply email in repository-local configuration. No global Git or account settings were changed, and no history was rewritten.
 
 ## External requirements and practical limitations
@@ -54,7 +63,7 @@ Original `homehub-photos` records remain readable. Original settings, tasks, sav
 2. **Native Apple alarms:** install/configure the documented Shortcut on the iPad and verify a test in Apple Clock. HomeHub stores requests, cannot confirm native alarm state, and cannot delete or synchronize native alarms. Recurring weekdays must be configured in the Shortcut's native Create Alarm action where supported. Editing and resending a record may create another native alarm.
 3. **Stocks:** install an optional `ALPHA_VANTAGE_API_KEY` on the server. Credentialed quote retrieval cannot be exercised without that key. The free integration supplies end-of-day data; historical charts and reliable market-open status are not supplied. Per-instance rate budgets are best-effort across serverless scaling.
 4. **iPadOS:** desktop WebKit is tested. Physical-device standalone installation, Shortcuts prompts/action parsing, foreground audio permissions, sleep/wake behavior, wake lock and long-term storage retention still need device validation. Browser audio must not be used for critical wake-up alarms.
-5. **Optional extras:** ICS import, Google Calendar OAuth, direct native Calendar access, cloud sync and account-based remote backups are not included. The local calendar and JSON backups work without them.
+5. **Scheduled Apple updates:** configure the optional Upstash free-tier store and independent server secrets, pair the display, then create and verify the iPad Shortcut and Time of Day automations. No private-cloud account/resource was created during development. Actual iPad permissions, selected native fields and unattended execution remain device setup requirements. Apple controls background availability; scheduled snapshots are not instant or two-way sync. The local calendar/reminders work without this connection. ICS import, Google Calendar OAuth and cloud backups of local HomeHub records/photos are not included.
 6. **Hosting:** the repository is Vercel-compatible; no hosting-account deployment was performed. Import this repository into Vercel and open its HTTPS URL to install on iPad. Local preview is available at `http://127.0.0.1:3110` while the development session remains active.
 7. **Data retention:** clearing Safari website data, uninstalling the PWA or browser storage eviction can remove local content. JSON backups omit photo files; retain originals in Photos. Visual dimming does not change physical device brightness.
 8. **Brief:** the supplied document ended mid-sentence after section 21. PWA behavior follows the complete requirements elsewhere in the brief.
@@ -64,4 +73,4 @@ Original `homehub-photos` records remain readable. Original settings, tasks, sav
 - Complete source and lockfile, `.env.example`, setup/installation/integration guidance in `README.md`.
 - Reproducible Chromium/WebKit tests and GitHub Actions checks.
 - Final visual captures in `docs/screenshots/` and local HTML test report in `playwright-report/`.
-- `npm run package` generates `dist/HomeHub-2.0.0.zip`, `dist/HomeHub-2.0.0.zip.sha256` and `dist/RELEASE.json` from the clean release commit. Archives exclude dependencies, `.git`, caches and private local data.
+- `npm run package` generates `dist/HomeHub-2.1.0.zip`, `dist/HomeHub-2.1.0.zip.sha256` and `dist/RELEASE.json` from the clean release commit. Archives exclude dependencies, `.git`, caches and private local data.

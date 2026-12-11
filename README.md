@@ -1,6 +1,6 @@
 # HomeHub
 
-A personal, local-first smart display for an 11-inch iPad. Built with Next.js App Router, React, strict TypeScript, Lucide icons, IndexedDB and a production service worker. No paid database, account, home hub or Apple Developer membership is required.
+A personal, local-first smart display for an 11-inch iPad. Built with Next.js App Router, React, strict TypeScript, Lucide icons, IndexedDB and a production service worker. Core HomeHub needs no database account, home hub or Apple Developer membership. Optional scheduled Apple sync uses a private free-tier cloud store and an iPad Shortcut.
 
 ## Run and verify
 
@@ -37,17 +37,18 @@ Tests start an isolated production server on port **3100**. They cover Chromium 
 - **Photos:** multi-file picker, browser-decoded JPEG/PNG/WebP and other supported images, sequential imports resized to a 2560px maximum edge, local IndexedDB storage, gallery, multi-delete, previous/next, crossfade, shuffle/sequential slideshow, portrait backdrop, photo wallpaper and full-screen frame with optional clock/date/weather. Import limit is 40 MB per file. Unsupported files are reported individually. No personal photos are uploaded.
 - **Music:** Amazon Music launcher and named, editable playlist shortcuts, optional HTTPS cover artwork, immersive music mode. External artwork is fetched from its supplied host.
 - **Reminders:** task creation/editing/deletion/completion/undo, due dates, priority, named lists, overdue indicators, Today/Upcoming/Completed filters, counts, quick-add, and confirmed clearing of completed reminders.
-- **Calendar:** month navigation, today/selected-day highlighting, local event creation/editing/deletion, notes and upcoming events. Events are local; HomeHub does not read native Apple Calendar. ICS import and Google authentication are not included.
+- **Calendar:** month navigation, today/selected-day highlighting, local event creation/editing/deletion, notes and upcoming events. Optional scheduled Apple snapshots appear read-only alongside local events. The browser never reads native Apple apps directly. ICS import and Google authentication are not included.
 - **Timers:** multiple timestamp-based timers, six presets, custom durations, pause/resume/reset, persistent state, foreground sound and visual completion. Stopwatch supports persistent elapsed time, pause/resume and cumulative/split laps.
 - **Alarms:** user-configured Shortcuts bridge with encoded JSON, labels, requested weekdays, local request records and next-record display. Native alarm state cannot be read or confirmed by a browser.
 - **News:** BBC RSS headlines, source/publication time, thumbnails where supplied, six category choices, original-article links, rotating dashboard story, configurable refresh (minimum 15 minutes), and offline cache. Finance currently uses the BBC Business feed. Full articles are never reproduced.
 - **Markets:** customizable watchlist and an optional Alpha Vantage integration for latest available end-of-day price, daily and percentage change, trading date, refresh and cache. No invented chart data or market-open status is shown.
+- **Scheduled Apple updates:** an iPad Shortcuts automation can upload selected Calendar and Reminders snapshots to a private endpoint. No always-on Mac or native app is needed. Paired displays check every minute, cache validated data offline, show its actual timestamp, and distinguish read-only Apple items from local records. This is opt-in scheduled one-way sync, subject to iPadOS execution limits. See [the complete setup](docs/APPLE_SYNC.md).
 - **Settings:** name/location, light/dark/system/scheduled theme, night schedule, color palettes, bedside colors, visual dimming, idle timeout, display mode, slideshows, wallpaper, widgets, Shortcuts setup, news, watchlist, wake lock status, JSON backup/restore, preference reset, and explicitly confirmed local-data deletion.
 - **Display:** dashboard, photo frame, bedside (red/amber/white), large clock and immersive Amazon Music launcher. Idle defaults to five minutes and photo frame. Idle switching is restricted to the Home dashboard and pauses for input focus, dialogs, editing and photo import. Tap or Escape returns home.
 
 ## Deploy on Vercel
 
-Import **VedantCars2004/homehub**, select Next.js and deploy. Default build command is `npm run build`; install with `npm ci`. No environment variables are needed for weather, news, photos, tasks or native-alarm launch links.
+Import **VedantCars2004/homehub**, select Next.js and deploy. Default build command is `npm run build`; install with `npm ci`. No environment variables are needed for weather, news, photos, local tasks or native-alarm launch links. Optional Apple sync requires the private storage and secrets described below.
 
 Development and production use separate output directories, so an open development server cannot corrupt a production build.
 
@@ -62,6 +63,12 @@ The server API routes need a Next.js server/serverless runtime; this is not a st
 The key is read only by the server. Never use a `NEXT_PUBLIC_` variable or commit `.env.local`. The free tier currently allows 25 requests/day and normally supplies **end-of-day** quotes. HomeHub caches provider requests for 24 hours, checks from the browser every six hours, and uses a conservative per-instance daily budget. Serverless instance counters are best-effort, not a shared quota service; other applications using the same key also consume its allowance. Provider restrictions can change. Historical trend charts and reliable market session status are not available in this integration, so neither is fabricated. No key means a clear setup state instead of prices.
 
 Sources: [quote endpoint documentation](https://www.alphavantage.co/documentation/#latestprice), [free-tier limits](https://www.alphavantage.co/support/#support).
+
+## Optional scheduled Apple sync
+
+Use [docs/APPLE_SYNC.md](docs/APPLE_SYNC.md) for the free-tier private storage setup, secret generation, display pairing and iPad Shortcut/automation instructions. All integration credentials stay server-side except the separate upload token in your private Shortcut; the display view code is used once to obtain a secure session cookie. Apple snapshots are encrypted before cloud storage and are not included in ordinary JSON backups. The iPad automation runs independently of the Mac.
+
+Native access still requires granting Shortcuts permission on the iPad, and unattended execution must be verified there. HomeHub does not promise instant live sync, background execution while locked, or write-back into Apple apps.
 
 ## Install on iPad
 
@@ -150,4 +157,4 @@ After committing your release changes, create a source archive:
 npm run package
 ```
 
-This writes `dist/HomeHub-2.0.0.zip`, a SHA-256 checksum, and `dist/RELEASE.json` with the exact source commit. It excludes dependencies, `.git`, caches and untracked local files. The archive contains a `homehub/` folder; run `npm ci`, then `npm run dev` after extraction.
+This writes `dist/HomeHub-2.1.0.zip`, a SHA-256 checksum, and `dist/RELEASE.json` with the exact source commit. It excludes dependencies, `.git`, caches and untracked local files. The archive contains a `homehub/` folder; run `npm ci`, then `npm run dev` after extraction.
