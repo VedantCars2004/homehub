@@ -1,7 +1,13 @@
 import type { NextConfig } from 'next';
 const config: NextConfig = {
-  // Keep a running development server from rewriting production build artifacts.
-  distDir: process.env.NODE_ENV === 'development' ? '.next' : '.next-production',
+  // Vercel inspects config before the build, so its output must not depend on NODE_ENV.
+  // Keep local production artifacts separate from a running development server.
+  distDir:
+    process.env.VERCEL === '1'
+      ? '.next'
+      : process.env.NODE_ENV === 'development'
+        ? '.next'
+        : '.next-production',
   poweredByHeader: false,
   async headers() {
     return [

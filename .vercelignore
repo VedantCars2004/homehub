@@ -1,0 +1,12 @@
+.git
+.vercel
+.next
+.next-production
+node_modules
+artifacts
+dist
+test-results
+playwright-report
+.env*
+*.tsbuildinfo
+.DS_Store
