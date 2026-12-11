@@ -3,6 +3,9 @@ import { useState } from 'react';
 import { CalendarDays, ChevronLeft, ChevronRight, Plus, Pencil, Trash2 } from 'lucide-react';
 import { localDate, type CalendarEvent } from '../lib/model';
 import { useHub } from '../lib/store';
+import { useAppleSync } from '../lib/apple-sync-store';
+import { isAppleEvent } from '../lib/apple-sync';
+import { AppleSyncStatus } from './apple-connection';
 import { AddButton, Empty, IconButton, Modal, SectionHeading } from './ui';
 export function Calendar({
   compact = false,
@@ -14,6 +17,8 @@ export function Calendar({
   initialDate?: string;
 }) {
   const { state, setState, now } = useHub();
+  const apple = useAppleSync();
+  const allEvents = [...state.events, ...(apple.snapshot?.events || [])];
   const [offset, setOffset] = useState(() =>
       initialDate
         ? (new Date(initialDate + 'T12:00').getFullYear() - now.getFullYear()) * 12 +
@@ -29,10 +34,10 @@ export function Calendar({
     start = month.getDay(),
     days = new Date(y, m + 1, 0).getDate(),
     today = localDate(now);
-  const events = state.events
+  const events = allEvents
     .filter((e) => e.end >= now.toISOString())
     .sort((a, b) => a.start.localeCompare(b.start));
-  const selectedEvents = state.events
+  const selectedEvents = allEvents
     .filter((e) => localDate(new Date(e.start)) === (selected || today))
     .sort((a, b) => a.start.localeCompare(b.start));
   function newEvent() {
@@ -76,7 +81,7 @@ export function Calendar({
         ))}
         {Array.from({ length: days }, (_, i) => {
           const date = localDate(new Date(y, m, i + 1));
-          const has = state.events.some((e) => localDate(new Date(e.start)) === date);
+          const has = allEvents.some((e) => localDate(new Date(e.start)) === date);
           return (
             <button
               key={i}
@@ -128,8 +133,15 @@ export function Calendar({
   return (
     <div className="page-content">
       <SectionHeading eyebrow="Make time for what matters" title="Your calendar">
-        <AddButton onClick={newEvent}>New event</AddButton>
+        <AddButton onClick={newEvent}>{apple.snapshot ? 'New local event' : 'New event'}</AddButton>
       </SectionHeading>
+      <AppleSyncStatus />
+      {apple.snapshot && (
+        <p className="apple-readonly-note">
+          Apple events refresh from your iPad automation. Edit them in Apple Calendar; events
+          created here are local to HomeHub.
+        </p>
+      )}
       <div className="calendar-layout">
         <section className="surface calendar-full">
           {monthGrid}
@@ -198,7 +210,11 @@ export function Calendar({
                 description="Create local events to see them here."
               />
             )}
-            <p className="fine-print">Local calendar · saved on this device</p>
+            <p className="fine-print">
+              {apple.snapshot
+                ? 'Apple snapshots and local events · saved on this display'
+                : 'Local calendar · saved on this device'}
+            </p>
           </section>
         </div>
       </div>
@@ -299,16 +315,20 @@ function EventRow({
           {new Date(event.start).toLocaleString('en-US', {
             month: 'short',
             day: 'numeric',
-            hour: 'numeric',
-            minute: '2-digit',
+            ...(isAppleEvent(event) && event.allDay ? {} : { hour: 'numeric', minute: '2-digit' }),
           })}
+          {isAppleEvent(event) && event.allDay ? ' · All day' : ''}
         </small>
         {event.notes && <p>{event.notes}</p>}
       </div>
-      <IconButton label={'Edit ' + event.title} onClick={edit}>
-        <Pencil size={15} />
-      </IconButton>
-      {remove && (
+      {isAppleEvent(event) ? (
+        <span className="apple-item-badge">Apple · {event.calendar}</span>
+      ) : (
+        <IconButton label={'Edit ' + event.title} onClick={edit}>
+          <Pencil size={15} />
+        </IconButton>
+      )}
+      {remove && !isAppleEvent(event) && (
         <IconButton label={'Delete ' + event.title} onClick={remove}>
           <Trash2 size={15} />
         </IconButton>

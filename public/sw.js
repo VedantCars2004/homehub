@@ -1,5 +1,5 @@
 /* HomeHub offline shell. Private user data stays in IndexedDB/localStorage. */
-const CACHE = 'homehub-shell-v2.0.0';
+const CACHE = 'homehub-shell-v2.1.0';
 const CORE = ['/', '/manifest.json', '/icon-192.png', '/icon-512.png', '/landscape.jpg'];
 self.addEventListener('install', (event) => {
   event.waitUntil(

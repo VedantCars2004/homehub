@@ -1,6 +1,6 @@
 {
   "name": "homehub",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -13,7 +13,8 @@
     "browsers:install": "playwright install chromium webkit",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "package": "node scripts/package.mjs"
+    "package": "node scripts/package.mjs",
+    "apple-sync:setup": "node scripts/apple-sync-setup.mjs"
   },
   "dependencies": {
     "fast-xml-parser": "^5.12.1",

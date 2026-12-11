@@ -184,16 +184,20 @@ export function CheckButton({
   checked,
   onClick,
   label,
+  disabled = false,
 }: {
   checked: boolean;
   onClick: () => void;
   label: string;
+  disabled?: boolean;
 }) {
   return (
     <button
       className={'check-button ' + (checked ? 'checked' : '')}
       aria-label={label}
       aria-pressed={checked}
+      disabled={disabled}
+      title={disabled ? 'Managed in Apple Reminders' : undefined}
       onClick={onClick}
     >
       {checked && <Check size={14} />}

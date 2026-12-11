@@ -36,6 +36,8 @@ import {
 } from '../lib/model';
 import { clearPhotos } from '../lib/photos';
 import { useHub } from '../lib/store';
+import { useAppleSync } from '../lib/apple-sync-store';
+import { AppleConnection } from './apple-connection';
 import { IconButton, SectionHeading, Toggle } from './ui';
 import { ShortcutHelp } from './clock';
 const widgetNames: Record<WidgetId, string> = {
@@ -263,6 +265,7 @@ export function SettingsPage({
 }: {
   navigate: (page: 'Photos' | 'Music' | 'Markets') => void;
 }) {
+  const apple = useAppleSync();
   const { state, setting, setState, photos, reloadPhotos, notify, wakeStatus, restoreState } =
     useHub();
   const [city, setCity] = useState(''),
@@ -354,6 +357,7 @@ export function SettingsPage({
       Object.keys(localStorage)
         .filter((k) => k.startsWith('homehub-') || k.startsWith('hub-'))
         .forEach((k) => localStorage.removeItem(k));
+      await apple.disconnect();
       restoreState(initialState);
       await reloadPhotos();
       setDataConfirm('');
@@ -367,7 +371,7 @@ export function SettingsPage({
   return (
     <div className="page-content settings-page">
       <SectionHeading eyebrow="Make HomeHub feel like you" title="A place of your own">
-        <span className="version-pill">HOMEHUB 2.0</span>
+        <span className="version-pill">HOMEHUB 2.1</span>
       </SectionHeading>
       <div className="settings-layout">
         <aside className="settings-nav">
@@ -741,6 +745,7 @@ export function SettingsPage({
             </Row>
             <ShortcutHelp />
           </Group>
+          <AppleConnection />
           <Group icon={<Newspaper size={19} />} title="News & your watchlist">
             <Row label="News category">
               <Select
@@ -853,7 +858,7 @@ export function SettingsPage({
               </li>
             </ol>
             <p className="fine-print">
-              HomeHub 2.0.0 · Local-first, made for your everyday.
+              HomeHub 2.1.0 · Local-first, made for your everyday.
               <br />
               iPadOS may suspend the app, release wake lock, or remove browser data under storage
               pressure. Keep original photos and regular JSON backups.

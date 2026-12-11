@@ -12,6 +12,9 @@ import {
   ArrowRight,
 } from 'lucide-react';
 import { useHub } from '../lib/store';
+import { useAppleSync } from '../lib/apple-sync-store';
+import { isAppleReminder } from '../lib/apple-sync';
+import { AppleSyncStatus } from './apple-connection';
 import { localDate, type Task } from '../lib/model';
 import { AddButton, CheckButton, Empty, IconButton, Modal, SectionHeading } from './ui';
 export function Tasks({ compact = false, onExpand }: { compact?: boolean; onExpand?: () => void }) {
@@ -19,15 +22,17 @@ export function Tasks({ compact = false, onExpand }: { compact?: boolean; onExpa
   const [filter, setFilter] = useState('all'),
     [editor, setEditor] = useState<Task | null>(null),
     [draft, setDraft] = useState('');
+  const apple = useAppleSync();
+  const tasks = [...state.tasks, ...(apple.snapshot?.reminders || [])];
   const today = localDate(now);
-  const active = state.tasks.filter((t) => !t.done);
+  const active = tasks.filter((t) => !t.done);
   const counts = {
     all: active.length,
     today: active.filter((t) => t.due && t.due <= today).length,
     upcoming: active.filter((t) => t.due > today).length,
-    completed: state.tasks.filter((t) => t.done).length,
+    completed: tasks.filter((t) => t.done).length,
   };
-  const filtered = state.tasks
+  const filtered = tasks
     .filter((t) =>
       filter === 'completed'
         ? t.done
@@ -51,6 +56,7 @@ export function Tasks({ compact = false, onExpand }: { compact?: boolean; onExpa
     setEditor(null);
   }
   function toggle(task: Task) {
+    if (isAppleReminder(task)) return;
     setState((s) => ({
       ...s,
       tasks: s.tasks.map((t) => (t.id === task.id ? { ...t, done: !t.done } : t)),
@@ -85,8 +91,14 @@ export function Tasks({ compact = false, onExpand }: { compact?: boolean; onExpa
         <div className="compact-tasks">
           {active.slice(0, 3).map((t) => (
             <div className="task-row" key={t.id}>
-              <CheckButton checked={false} onClick={() => toggle(t)} label={'Complete ' + t.text} />
+              <CheckButton
+                checked={false}
+                disabled={isAppleReminder(t)}
+                onClick={() => toggle(t)}
+                label={(isAppleReminder(t) ? 'Apple reminder: ' : 'Complete ') + t.text}
+              />
               <span className="task-text">{t.text}</span>
+              {isAppleReminder(t) && <span className="apple-item-badge">Apple</span>}
               {t.due && t.due < today && <span className="overdue-dot" title="Overdue" />}
             </div>
           ))}
@@ -102,7 +114,7 @@ export function Tasks({ compact = false, onExpand }: { compact?: boolean; onExpa
           <Plus size={16} />
           <input
             aria-label="Quick add task"
-            placeholder="Add a reminder"
+            placeholder={apple.snapshot ? 'Add a local reminder' : 'Add a reminder'}
             value={draft}
             maxLength={500}
             onChange={(e) => setDraft(e.target.value)}
@@ -125,9 +137,16 @@ export function Tasks({ compact = false, onExpand }: { compact?: boolean; onExpa
             })
           }
         >
-          New reminder
+          {apple.snapshot ? 'New local reminder' : 'New reminder'}
         </AddButton>
       </SectionHeading>
+      <AppleSyncStatus />
+      {apple.snapshot && (
+        <p className="apple-readonly-note">
+          Apple reminders refresh from your iPad automation. Edit them in Apple Reminders; new
+          reminders here are local to HomeHub.
+        </p>
+      )}
       <div className="task-workspace">
         <aside className="task-filters">
           {(
@@ -169,13 +188,23 @@ export function Tasks({ compact = false, onExpand }: { compact?: boolean; onExpa
                 <div className={'task-row full ' + (t.done ? 'done' : '')} key={t.id}>
                   <CheckButton
                     checked={t.done}
+                    disabled={isAppleReminder(t)}
                     onClick={() => toggle(t)}
-                    label={(t.done ? 'Undo completion of ' : 'Complete ') + t.text}
+                    label={
+                      (isAppleReminder(t)
+                        ? 'Apple reminder: '
+                        : t.done
+                          ? 'Undo completion of '
+                          : 'Complete ') + t.text
+                    }
                   />
                   <div className="task-info">
                     <span>{t.text}</span>
                     <small>
-                      <span>{t.list}</span>
+                      <span>
+                        {isAppleReminder(t) ? 'Apple · ' : ''}
+                        {t.list}
+                      </span>
                       {t.due && (
                         <span className={t.due < today && !t.done ? 'danger-text' : ''}>
                           {new Date(t.due + 'T12:00:00').toLocaleDateString('en-US', {
@@ -193,17 +222,21 @@ export function Tasks({ compact = false, onExpand }: { compact?: boolean; onExpa
                       )}
                     </small>
                   </div>
-                  <IconButton label={'Edit ' + t.text} onClick={() => setEditor(t)}>
-                    <Pencil size={15} />
-                  </IconButton>
-                  <IconButton
-                    label={'Delete ' + t.text}
-                    onClick={() =>
-                      setState((s) => ({ ...s, tasks: s.tasks.filter((x) => x.id !== t.id) }))
-                    }
-                  >
-                    <Trash2 size={15} />
-                  </IconButton>
+                  {!isAppleReminder(t) && (
+                    <>
+                      <IconButton label={'Edit ' + t.text} onClick={() => setEditor(t)}>
+                        <Pencil size={15} />
+                      </IconButton>
+                      <IconButton
+                        label={'Delete ' + t.text}
+                        onClick={() =>
+                          setState((s) => ({ ...s, tasks: s.tasks.filter((x) => x.id !== t.id) }))
+                        }
+                      >
+                        <Trash2 size={15} />
+                      </IconButton>
+                    </>
+                  )}
                 </div>
               ))}
             </div>
@@ -237,7 +270,7 @@ export function Tasks({ compact = false, onExpand }: { compact?: boolean; onExpa
               <ArrowRight size={18} />
             </button>
           </form>
-          {filter === 'completed' && counts.completed > 0 && (
+          {filter === 'completed' && state.tasks.some((t) => t.done) && (
             <button
               className="button subtle danger-text"
               onClick={() => {

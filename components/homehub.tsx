@@ -17,6 +17,7 @@ import {
   AlarmClock,
 } from 'lucide-react';
 import { HubProvider, useHub } from '../lib/store';
+import { AppleSyncProvider } from '../lib/apple-sync-store';
 import { weatherKind } from '../lib/weather';
 import { nextAlarm, type DisplayMode, type Page, type Widget } from '../lib/model';
 import { ClockFace, ClockPage, TimerWidget } from './clock';
@@ -78,7 +79,9 @@ export function paginate(widgets: Widget[]) {
 export default function HomeHub() {
   return (
     <HubProvider>
-      <App />
+      <AppleSyncProvider>
+        <App />
+      </AppleSyncProvider>
     </HubProvider>
   );
 }
