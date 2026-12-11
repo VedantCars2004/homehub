@@ -1,21 +1,66 @@
 # HomeHub development status
 
-## In progress
-- Rebuilding the existing Next.js implementation into a complete local-first iPad PWA.
-- Preserving the existing `homehub-photos` IndexedDB database and migrating original preferences/tasks/timer.
-- Implementing dashboard, photo library/frame, tasks, calendar, clock, music, live data and settings.
+**Release:** 2.0.0 · **Date:** December 11, 2026 (America/Chicago)
 
-## Completed milestones
-- Inspected every original source, manifest, service worker and project configuration.
-- Connected workspace to existing repository history; imported existing application in commit `829ec0f` and pushed to `main`.
-- Verified Amazon Music playback API is a closed beta; supported playlist launch links will be used.
-- Verified Apple's documented Shortcuts URL encoding and text input bridge.
+The application implementation, production build, browser verification and documentation are complete. The source is ready for a Next.js/Vercel deployment. Release packaging uses `npm run package` to create a ZIP from the clean committed source, with a SHA-256 checksum and commit receipt in `dist/`.
 
-## Known external requirements
-- Amazon playback controls unavailable without restricted developer access.
-- Stock integration requires an optional server-side Alpha Vantage API key; end-of-day data only on free tier.
-- Physical iPad validation of Shortcuts, sleep/wake audio, installation and storage retention cannot be performed in a desktop browser.
-- Supplied brief is truncated after the heading for section 21; PWA requirements are inferred from earlier sections.
+## Completed features
 
-## Verification and remaining work
-Implementation, production build, browser tests, responsive/visual checks, security review, documentation, milestone commits and ZIP packaging are pending.
+| Area               | Delivered                                                                                                                                                                                                                      |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Dashboard          | iPad landscape bento layout, persistent widget sizes/order/visibility, paginated overflow, touch dragging and arrow controls, dock navigation                                                                                  |
+| Clock & display    | Offline live clock, digital/analog, seconds, 12/24-hour, world clocks, full-screen clock, bedside colors, idle modes, safe-area layout, wake lock status                                                                       |
+| Weather            | Live Open-Meteo, editable city/geolocation, units, current conditions, hourly/seven-day forecast, metrics, condition backgrounds, cached offline data and timestamps                                                           |
+| Photos             | Private IndexedDB imports, resized images, Safari encoding/storage fallback, gallery, multi-delete, selected-photo viewing, slideshow/shuffle/crossfade, portrait fit/blur, wallpaper, full-screen overlays, storage estimates |
+| Music              | Amazon Music launcher, validated playlist URLs, add/edit/delete shortcuts, optional artwork, immersive mode and Control Center guidance                                                                                        |
+| Reminders          | Persistent create/edit/delete/complete/undo, due dates, priority, lists, Today/Upcoming/Completed views, counts and overdue indicators                                                                                         |
+| Calendar           | Navigable month, selected date, local event CRUD, notes, event markers, upcoming events and dashboard summary                                                                                                                  |
+| Alarms             | Encoded JSON Shortcuts bridge, configurable shortcut name, label/time/requested weekdays, local records, upcoming record display and setup instructions                                                                        |
+| Timers & stopwatch | Multiple timestamp-based timers, presets/custom duration, pause/resume/reset, sound and completion banner, persistent stopwatch and laps                                                                                       |
+| News               | Server-side BBC RSS, categories, publisher/time/thumbnail, rotating headline, original links, cached offline stories, configurable refresh                                                                                     |
+| Markets            | Optional server-only Alpha Vantage key, ticker CRUD, end-of-day prices/changes/trading dates, provider caching/budget and honest unconfigured/error states                                                                     |
+| Settings & privacy | Themes/night schedule/palettes, idle and photo controls, dimming, export/import, damaged-state recovery, preference reset, explicit delete-all confirmation                                                                    |
+| PWA & operations   | Standalone manifest, offline shell/static assets, production-only service worker, update lifecycle, security headers, isolated production output, GitHub CI, release packaging script                                          |
+
+Original `homehub-photos` records remain readable. Original settings, tasks, saved Amazon playlist and timer state migrate automatically. No private photos, user backups, API keys, credentials or browser runtime caches are included in source commits or ZIP packaging.
+
+## Verification results
+
+- `npm run build`: **passed**, Next.js 15.5.29 production build, no compilation warnings.
+- `npm run typecheck`: **passed**, strict TypeScript plus unused-local/parameter checks.
+- `npm run format:check`: **passed**.
+- `git diff --check`: **passed**.
+- `npm test -- --workers=4`: **46 passed**, Chromium and WebKit, 18.3 seconds in the final full run.
+- `npm audit`: **0 vulnerabilities**. PostCSS is patched through a dependency override.
+- Layouts verified at **1194 × 834**, **1024 × 768**, and **390 × 844**; default landscape dashboard has no document scrolling.
+- Tests cover task/event/playlist CRUD, original-data migration, photo import/reload/deletion and unsupported files, timer suspension/reload/completion, stopwatch laps, Shortcuts URL encoding, settings/location/widget persistence, idle exit, offline shell reopening, API validation, backups, damaged-state recovery, confirmed deletion, six-week calendar clipping and dark-theme text colors.
+- Real integration smoke checks: weather **HTTP 200** with seven forecast days, Naperville city search **HTTP 200**, BBC headlines **HTTP 200** with 20 stories. Stock endpoint **HTTP 200** with `configured: false`, correctly showing setup guidance because no key is installed.
+- Browser preview reported **no uncaught page errors**. Light/dark, music and settings screenshots are in `docs/screenshots/`; these use actual endpoint responses, not test fixtures.
+- Deterministic browser tests intercept weather/news with clearly named fixtures. Service workers are blocked for those tests and explicitly enabled for separate offline tests.
+
+## Repository milestones
+
+- Preserved the repository's original history and public visibility; only `VedantCars2004/homehub` was modified.
+- `829ec0f`: imported the existing local application and photo storage; pushed to `main`.
+- `92d1719`: functional local-first application pages and iPad display modes; pushed to `main`.
+- `4f16eb2`: Safari storage fixes, persistence recovery, production hardening, 46 passing browser checks, CI and ZIP tooling.
+- The documentation release commit adds final screenshots, installation guidance, verified results and this report; see `git log` for its hash.
+- Commits use the existing repository owner's identity; subsequent commits use its existing GitHub noreply email in repository-local configuration. No global Git or account settings were changed, and no history was rewritten.
+
+## External requirements and practical limitations
+
+1. **Amazon Music:** its web playback API is a closed beta. Supported launch links are implemented; no pretend playback controls, now-playing metadata or unauthorized account access are included.
+2. **Native Apple alarms:** install/configure the documented Shortcut on the iPad and verify a test in Apple Clock. HomeHub stores requests, cannot confirm native alarm state, and cannot delete or synchronize native alarms. Recurring weekdays must be configured in the Shortcut's native Create Alarm action where supported. Editing and resending a record may create another native alarm.
+3. **Stocks:** install an optional `ALPHA_VANTAGE_API_KEY` on the server. Credentialed quote retrieval cannot be exercised without that key. The free integration supplies end-of-day data; historical charts and reliable market-open status are not supplied. Per-instance rate budgets are best-effort across serverless scaling.
+4. **iPadOS:** desktop WebKit is tested. Physical-device standalone installation, Shortcuts prompts/action parsing, foreground audio permissions, sleep/wake behavior, wake lock and long-term storage retention still need device validation. Browser audio must not be used for critical wake-up alarms.
+5. **Optional extras:** ICS import, Google Calendar OAuth, direct native Calendar access, cloud sync and account-based remote backups are not included. The local calendar and JSON backups work without them.
+6. **Hosting:** the repository is Vercel-compatible; no hosting-account deployment was performed. Import this repository into Vercel and open its HTTPS URL to install on iPad. Local preview is available at `http://127.0.0.1:3110` while the development session remains active.
+7. **Data retention:** clearing Safari website data, uninstalling the PWA or browser storage eviction can remove local content. JSON backups omit photo files; retain originals in Photos. Visual dimming does not change physical device brightness.
+8. **Brief:** the supplied document ended mid-sentence after section 21. PWA behavior follows the complete requirements elsewhere in the brief.
+
+## Release deliverables
+
+- Complete source and lockfile, `.env.example`, setup/installation/integration guidance in `README.md`.
+- Reproducible Chromium/WebKit tests and GitHub Actions checks.
+- Final visual captures in `docs/screenshots/` and local HTML test report in `playwright-report/`.
+- `npm run package` generates `dist/HomeHub-2.0.0.zip`, `dist/HomeHub-2.0.0.zip.sha256` and `dist/RELEASE.json` from the clean release commit. Archives exclude dependencies, `.git`, caches and private local data.
