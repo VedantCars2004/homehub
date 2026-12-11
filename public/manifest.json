@@ -1,1 +1,17 @@
-{"name":"HomeHub","short_name":"HomeHub","start_url":"/","display":"standalone","orientation":"landscape","background_color":"#172337","theme_color":"#172337","icons":[{"src":"/icon-192.png","sizes":"192x192","type":"image/png"},{"src":"/icon-512.png","sizes":"512x512","type":"image/png"}]}
+{
+  "id": "/",
+  "name": "HomeHub — Your personal space",
+  "short_name": "HomeHub",
+  "description": "A little more at home. Your photos, weather, music, reminders and everyday, together.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#eaf0f3",
+  "theme_color": "#eaf0f3",
+  "categories": ["lifestyle", "productivity", "photo"],
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
