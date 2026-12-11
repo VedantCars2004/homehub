@@ -277,6 +277,20 @@ function App() {
         return <Stocks compact onExpand={() => navigate('Markets')} />;
     }
   }
+  // A device-local clock/calendar must not render during SSR: the hosting server
+  // and iPad can have different time zones, even for a fixed initial timestamp.
+  if (!ready)
+    return (
+      <main className="app loading-screen" aria-busy="true">
+        <div className="loading-brand">
+          <span className="brand-mark">
+            <Home size={23} />
+          </span>
+          <h1>HomeHub</h1>
+        </div>
+        <p>Make yourself at home.</p>
+      </main>
+    );
   return (
     <main
       className={

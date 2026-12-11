@@ -30,12 +30,12 @@ Original `homehub-photos` records remain readable. Original settings, tasks, sav
 - `npm run typecheck`: **passed**, strict TypeScript plus unused-local/parameter checks.
 - `npm run format:check`: **passed**.
 - `git diff --check`: **passed**.
-- `npm test -- --workers=4`: **48 passed**, Chromium and WebKit, 19.7 seconds in the final full run.
+- `npm test -- --workers=4`: **50 passed**, Chromium and WebKit, 18.4 seconds in the final full run.
 - `npm audit`: **0 vulnerabilities**. PostCSS is patched through a dependency override.
 - Layouts verified at **1194 × 834**, **1024 × 768**, and **390 × 844**; default landscape dashboard has no document scrolling.
-- Tests cover task/event/playlist CRUD, original-data migration, photo import/reload/deletion and unsupported files, timer suspension/reload/completion, stopwatch laps, Shortcuts URL encoding, settings/location/widget persistence, idle exit, offline shell reopening, API validation, backups, damaged-state recovery, confirmed deletion, six-week calendar clipping dark-theme text colors and analog marker alignment.
+- Tests cover task/event/playlist CRUD, original-data migration, photo import/reload/deletion and unsupported files, timer suspension/reload/completion, stopwatch laps, Shortcuts URL encoding, settings/location/widget persistence, idle exit, offline shell reopening, API validation, backups, damaged-state recovery, confirmed deletion, six-week calendar clipping dark-theme text colors analog marker alignment and hydration across server/device time zones.
 - Real integration smoke checks: weather **HTTP 200** with seven forecast days, Naperville city search **HTTP 200**, BBC headlines **HTTP 200** with 20 stories. Stock endpoint **HTTP 200** with `configured: false`, correctly showing setup guidance because no key is installed.
-- Initial Linux CI passed build/type/format checks and 45 browser checks; one test inspected the server-rendered theme before hydration. The test now waits for the live clock and uses a fixed Chicago time zone. The final CI run is linked from the repository Actions tab.
+- Linux CI exposed both a test-startup race and server/device time-zone hydration differences. Tests now wait for the live clock; the application uses a stable loading shell until local preferences/time are ready. Chicago and Tokyo hydration regressions pass locally. The final Linux CI run is available in the repository Actions tab.
 - Browser preview reported **no uncaught page errors**. Light/dark, music and settings screenshots are in `docs/screenshots/`; these use actual endpoint responses, not test fixtures.
 - Deterministic browser tests intercept weather/news with clearly named fixtures. Service workers are blocked for those tests and explicitly enabled for separate offline tests.
 

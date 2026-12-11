@@ -4192,3 +4192,31 @@ code {
 .theme-dark .music-hero .button.primary {
   color: #fff;
 }
+.loading-screen {
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+}
+.loading-brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.loading-brand .brand-mark {
+  width: 43px;
+  height: 43px;
+  border-radius: 13px;
+}
+.loading-brand h1 {
+  font-size: 32px;
+}
+.loading-screen > p {
+  color: var(--muted);
+  font-size: 12px;
+}
+@media (prefers-color-scheme: dark) {
+  .loading-screen {
+    background: #111d29;
+    color: #e7edf0;
+  }
+}

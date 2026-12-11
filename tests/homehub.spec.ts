@@ -603,3 +603,21 @@ test('analog clock keeps its hour markers centered on its face', async ({ page }
     }),
   ).toBe(true);
 });
+
+test('first render hydrates cleanly across server and device time zones', async ({ browser }) => {
+  const context = await browser.newContext({
+    timezoneId: 'Asia/Tokyo',
+    viewport: { width: 1194, height: 834 },
+    serviceWorkers: 'block',
+  });
+  const page = await context.newPage();
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  try {
+    await setup(page);
+    await expect(page.locator('.home-heading')).toBeVisible();
+    expect(errors).toEqual([]);
+  } finally {
+    await context.close();
+  }
+});
