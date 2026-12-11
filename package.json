@@ -9,8 +9,11 @@
     "typecheck": "tsc --noEmit",
     "test": "playwright test",
     "test:ui": "playwright test --ui",
-    "check": "npm run typecheck && npm run build",
-    "browsers:install": "playwright install chromium webkit"
+    "check": "npm run format:check && npm run build && npm run typecheck",
+    "browsers:install": "playwright install chromium webkit",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "package": "node scripts/package.mjs"
   },
   "dependencies": {
     "fast-xml-parser": "^5.12.1",
@@ -24,6 +27,7 @@
     "@types/node": "^22.0.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
+    "prettier": "^3.10.2",
     "typescript": "^5.7.0"
   },
   "overrides": {

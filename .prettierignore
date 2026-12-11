@@ -1,0 +1,8 @@
+.next
+.next-production
+node_modules
+artifacts
+dist
+playwright-report
+test-results
+package-lock.json
